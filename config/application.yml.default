@@ -14,6 +14,7 @@ devise_timeout_minutes: '15'
 dp_reaping_frequency: '10'
 event_log_filename: 'events.log'
 newrelic_license_key: changeme
+official_banner_enabled: true
 prod_like_env: false
 rack_timeout_service_timeout_seconds: '15'
 redis_pool_size: 5
