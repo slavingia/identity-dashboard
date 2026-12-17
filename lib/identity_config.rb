@@ -30,6 +30,7 @@ class IdentityConfig
       config.add(:local_reports_folder, type: :string, allow_nil: true)
       config.add(:mailer_domain, type: :string)
       config.add(:newrelic_license_key, type: :string)
+      config.add(:official_banner_enabled, type: :boolean)
       config.add(:prod_like_env, type: :boolean)
       config.add(:post_logout_redirect_uri, type: :string)
       config.add(:rack_timeout_service_timeout_seconds, type: :integer)

@@ -46,6 +46,8 @@
         <a class="usa-skipnav" href="#main-content">Skip to main content</a>
       </section>
 
+      <%# The official government banner can be turned off with official_banner_enabled. %>
+      <% if IdentityConfig.store.official_banner_enabled %>
       <section class="usa-banner" aria-label="Official government website">
         <div class="usa-accordion">
           <div class="usa-banner__header">
@@ -101,6 +103,7 @@
           </div>
         </div>
       </section>
+      <% end %>
 
       <%= render 'layouts/nav' %>
     </header>
