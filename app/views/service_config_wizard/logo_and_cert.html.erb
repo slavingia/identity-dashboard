@@ -57,6 +57,11 @@
             </label>
           </div>
           <div class="margin-top-4 js-pem-file-name"></div>
+
+          <% unless prod_like_env? || form.object.production_ready? %>
+            <%= render 'service_providers/certificate_generator',
+                       common_name: form.object.get_step('settings').friendly_name %>
+          <% end %>
         </div>
         <%= content_tag 'p', t('service_provider_form.certificate_example_html'), class: 'usa-hint' %>
         <pre tabindex="0"><code><%=

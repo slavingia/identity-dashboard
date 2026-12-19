@@ -199,6 +199,8 @@
         <div class="margin-top-4 js-pem-file-name"></div>
       </div>
 
+      <%= render 'service_providers/certificate_generator' unless prod_like_env? %>
+
       <div class="margin-top-2">
         <p>
           Take a look at our developer documentation for

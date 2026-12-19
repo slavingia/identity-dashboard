@@ -259,9 +259,23 @@ feature 'Service Config Wizard' do
       expect(page).to_not have_content('Null Certificate')
     end
 
+    it 'offers to create a certificate for a sandbox configuration' do
+      visit service_config_wizard_path('logo_and_cert')
+
+      expect(page).to have_css('.js-cert-generator', visible: :all)
+      expect(page).to have_button(t('service_provider_form.cert_generator.button'), visible: :all)
+    end
+
     describe 'and Production gate is enabled' do
       before do
         allow(IdentityConfig.store).to receive_messages(prod_like_env: true)
+      end
+
+      it 'takes an uploaded certificate but does not offer to create one' do
+        visit service_config_wizard_path('logo_and_cert')
+
+        expect(page).to have_content(t('simple_form.labels.service_provider.cert_file'))
+        expect(page).to_not have_css('.js-cert-generator', visible: :all)
       end
 
       it 'allows Login.gov Admin to set initial IAL' do
