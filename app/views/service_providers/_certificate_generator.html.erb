@@ -1,0 +1,35 @@
+<%#
+Offers to make a private key and a self-signed certificate in the browser, for sandbox testing.
+It stays hidden unless JavaScript finds that the browser can make one. The certificate goes into
+the cert file input beside it. The private key is only ever offered as a download.
+
+locals:
+- common_name (optional) the name to put in the certificate, used when the page has no friendly
+  name field
+%>
+<div class="js-cert-generator display-none margin-top-4"
+     data-common-name="<%= local_assigns[:common_name] %>"
+     data-default-name="<%= t('service_provider_form.cert_generator.default_name') %>"
+     data-working="<%= t('service_provider_form.cert_generator.working') %>"
+     data-ready="<%= t('service_provider_form.cert_generator.ready') %>"
+     data-unsaved="<%= t('service_provider_form.cert_generator.unsaved') %>"
+     data-failed="<%= t('service_provider_form.cert_generator.failed') %>">
+  <p class="usa-label margin-top-0"><%= t('service_provider_form.cert_generator.prompt') %></p>
+  <p class="usa-hint"><%= t('service_provider_form.cert_generator.hint') %></p>
+  <button type="button" class="usa-button usa-button--outline js-cert-generator-button">
+    <%= t('service_provider_form.cert_generator.button') %>
+  </button>
+  <p class="js-cert-generator-status" role="status"></p>
+  <div class="js-cert-generator-downloads display-none">
+    <p class="margin-y-1">
+      <a class="usa-button js-cert-generator-private-key" href="#" download="private.pem">
+        <%= t('service_provider_form.cert_generator.download_private_key') %>
+      </a>
+    </p>
+    <p class="margin-y-1">
+      <a class="usa-link js-cert-generator-certificate" href="#" download="public.crt">
+        <%= t('service_provider_form.cert_generator.download_certificate') %>
+      </a>
+    </p>
+  </div>
+</div>

@@ -59,6 +59,17 @@ en:
     logo_html: Choose a file to upload as your logo. Your file should follow <a href='/documentation?destination=user-experience/agency-logo/' target='_blank' class='usa-link usa-link--external'>our guidelines</a>."
     logo_input: Logo file type must be SVG or PNG
     cert_input: Upload your PEM encoded public certificate
+    cert_generator:
+      prompt: Do not have a certificate yet?
+      hint: Create a private key and a self-signed certificate in your browser, the same kind the OpenSSL command makes. Use it for sandbox testing.
+      button: Create a certificate
+      default_name: Self-signed certificate
+      working: Creating your certificate…
+      ready: Your certificate is attached to this form. Save your private key now. It was made in your browser and was not sent to Login.gov, so it cannot be recovered after you leave this page.
+      unsaved: Download your private key before you continue. It cannot be recovered after you leave this page.
+      failed: Your browser could not create a certificate. Use the OpenSSL command instead.
+      download_private_key: Download private key
+      download_certificate: Download certificate
     save_new: Create configuration
     save_existing: Update configuration
     certificate: Your public certificate (or certificates), which contains your public key. Needed for OpenID Connect (when using private_key_jwt) and for SAML. Optional for OIDC PKCE.

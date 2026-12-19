@@ -1,3 +1,5 @@
+import { certificateGeneratorSetup } from '../certificate_generator';
+
 const showElement = (element) => element.classList.remove('display-none');
 const hideElement = (element) => element.classList.add('display-none');
 
@@ -204,6 +206,7 @@ function serviceProviderForm() {
   ialOptionSetup();
   protocolOptionSetup();
   certificateUploadSetup();
+  certificateGeneratorSetup();
   logoUploadSetup();
   redirectURISetup();
 }

@@ -916,6 +916,57 @@ allow_label_click: true)
           end
         end
       end
+
+      describe 'creating a certificate in the browser', :js do
+        let(:new_certificate) do
+          ServiceProvider.find(sp.id).certificates.find do |certificate|
+            certificate.serial.to_s != existing_serial
+          end
+        end
+
+        it 'attaches a self-signed certificate once the private key has been downloaded' do
+          click_on t('service_provider_form.cert_generator.button')
+
+          expect(page).to have_content(t('service_provider_form.cert_generator.ready'), wait: 15)
+          expect(page).to have_content('public.crt')
+
+          click_on 'Update'
+
+          expect(page).to have_content(t('service_provider_form.cert_generator.unsaved'))
+          expect(page).to have_current_path(edit_service_provider_path(sp))
+          expect(sp.reload.certs.size).to eq(1)
+
+          click_on t('service_provider_form.cert_generator.download_private_key')
+          click_on 'Update'
+
+          expect(page).to have_current_path(service_provider_path(sp))
+          expect(sp.reload.certs.size).to eq(2)
+          expect(sp.certs.join).to_not include('PRIVATE KEY')
+          expect(new_certificate.subject.to_s).to eq("/CN=#{sp.friendly_name}")
+          expect(new_certificate.verify(new_certificate.public_key)).to be(true)
+          expect(new_certificate.public_key.n.num_bits).to eq(2048)
+        end
+
+        it 'is not offered once the configuration is marked ready for production' do
+          expect(page).to have_button(t('service_provider_form.cert_generator.button'))
+
+          choose('service_provider_prod_config_true', allow_label_click: true)
+
+          expect(page).to_not have_button(t('service_provider_form.cert_generator.button'))
+        end
+      end
+
+      context 'when in a production-like environment' do
+        before do
+          allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
+          visit edit_service_provider_path(sp)
+        end
+
+        scenario 'a certificate can be uploaded but not created in the browser' do
+          expect(page).to have_content('Choose a cert file')
+          expect(page).to_not have_css('.js-cert-generator', visible: :all)
+        end
+      end
     end
   end
 
