@@ -44,6 +44,7 @@ class Teams::UsersController < AuthenticatedController
     @users_data = users_params.map(&:to_h)
     team
     authorize TeamMembership.new(team:), :create?
+    authorize_requested_roles(users_params)
 
     needs_confirmation = confirmation_needed_entries(users_params)
     created_memberships = needs_confirmation.empty? ? save_team_memberships(users_params) : []
@@ -111,8 +112,20 @@ class Teams::UsersController < AuthenticatedController
 
   private
 
+  # Check every role before anything is saved, so one bad entry does not leave the others added
+  def authorize_requested_roles(users_params)
+    users_params.pluck(:role_name).compact_blank.uniq.each do |role_name|
+      authorize TeamMembership.new(team:, role_name:), :create_with_role?
+    end
+  end
+
+  # Only a Login.gov admin can confirm a partner admin who is not verified in Salesforce
+  def partner_admin_confirmed?
+    params[:confirm_partner_admin].present? && current_user.logingov_admin?
+  end
+
   def confirmation_needed_entries(users_params)
-    return [] if params[:confirm_partner_admin].present?
+    return [] if partner_admin_confirmed?
     return [] unless IdentityConfig.store.prod_like_env
 
     users_params.select { |u| partner_admin_confirmation_needed_for_create?(u) }
@@ -265,8 +278,7 @@ class Teams::UsersController < AuthenticatedController
   end
 
   def partner_admin_confirmation_needed_for_update?
-    # Logingov Admin is confirming now
-    return false if params[:confirm_partner_admin].present?
+    return false if partner_admin_confirmed?
 
     # Only check with the Partnerships CRM in Prod Like Environments
     return false unless IdentityConfig.store.prod_like_env

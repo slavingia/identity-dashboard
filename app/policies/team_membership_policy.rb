@@ -7,6 +7,12 @@ class TeamMembershipPolicy < BasePolicy # :nodoc: all
     user_has_login_admin_role? || not_internal_team? && current_user_role_on_team == 'partner_admin'
   end
 
+  # Whether the user can add someone to the team with the role on this membership.
+  # A role that does not exist is left for the model's own validation to report.
+  def create_with_role?
+    create? && (record.role.nil? || roles_for_edit.include?(record.role))
+  end
+
   def edit?
     create? && record.user != user
   end

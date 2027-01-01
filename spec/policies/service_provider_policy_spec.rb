@@ -283,6 +283,12 @@ describe ServiceProviderPolicy do
       config.user = user_not_on_team
       expect(described_class).to_not permit(user_not_on_team, config)
     end
+
+    it 'does not allow changes once the app has moved to production' do
+      config.status = 'moved_to_prod'
+      expect(described_class).to_not permit(logingov_admin, config)
+      expect(described_class).to_not permit(partner_admin, config)
+    end
   end
 
   permissions :all? do

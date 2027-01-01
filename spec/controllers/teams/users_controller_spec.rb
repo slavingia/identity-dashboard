@@ -63,6 +63,48 @@ describe Teams::UsersController do
     context 'with Partner Admin role' do
       let(:team_membership) { create(:team_membership, :partner_admin) }
 
+      describe 'roles that a partner admin cannot assign' do
+        before do
+          allow(logger_double).to receive(:team_membership_created)
+          allow(logger_double).to receive(:team_membership_updated)
+        end
+
+        def add_users(*role_names, **)
+          users = role_names.each_with_index.map do |role_name, i|
+            { email: "new#{i}@gsa.gov", role_name: }
+          end
+          post(:create, params: { team_id: team.id, users:, ** })
+        end
+
+        it 'does not add Login.gov staff, or anyone else in the same request' do
+          team
+
+          expect { add_users('partner_developer', 'logingov_admin') }
+            .to_not(change { [TeamMembership.count, User.count] })
+          expect(response).to be_unauthorized
+        end
+
+        context 'in production' do
+          before { allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true) }
+
+          it 'does not add a partner admin, with or without the confirmation' do
+            team
+
+            expect do
+              add_users('partner_admin')
+              add_users('partner_admin', confirm_partner_admin: true)
+            end.to_not(change { [TeamMembership.count, User.count] })
+            expect(response).to be_unauthorized
+          end
+
+          it 'still adds a developer' do
+            add_users('partner_developer')
+
+            expect(response).to redirect_to(team_users_path(team))
+          end
+        end
+      end
+
       describe '#index' do
         it 'returns OK with the expected template' do
           get :index, params: { team_id: team.id }
@@ -239,6 +281,8 @@ describe Teams::UsersController do
 
           context 'when one entry needs partner admin confirmation' do
             before do
+              # Only a Login.gov admin can add a partner admin in production
+              sign_in create(:user, :logingov_admin)
               allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
               create(:service_provider, team:)
               salesforce_double = instance_double(SalesforceService)
@@ -280,6 +324,8 @@ describe Teams::UsersController do
 
           context 'when a verified partner admin is added to a team without service providers' do
             before do
+              # Only a Login.gov admin can add a partner admin in production
+              sign_in create(:user, :logingov_admin)
               allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
               salesforce_double = instance_double(SalesforceService)
               allow(SalesforceService).to receive(:new).and_return(salesforce_double)

@@ -19,6 +19,8 @@ describe TeamMembershipPolicy do
   let(:other_user) { build(:restricted_ic) }
   let(:without_role_membership) { create(:team_membership) }
 
+  define_method(:membership_with) { |role_name| build(:team_membership, team:, role_name:) }
+
   permissions :index? do
     it 'allows Partner Admins' do
       expect(described_class).to permit(partner_admin, partner_admin_membership)
@@ -67,6 +69,50 @@ describe TeamMembershipPolicy do
     it 'forbids Partner Readonly' do
       new_team_membership = partner_readonly_membership.team.team_memberships.build
       expect(described_class).to_not permit(partner_readonly, new_team_membership)
+    end
+  end
+
+  permissions :create_with_role? do
+    it 'allows a partner admin to add the roles they can assign' do
+      %w[partner_admin partner_developer partner_readonly].each do |role_name|
+        expect(described_class).to permit(partner_admin, membership_with(role_name))
+      end
+    end
+
+    it 'forbids a partner admin from adding Login.gov staff roles' do
+      %w[logingov_admin logingov_readonly].each do |role_name|
+        expect(described_class).to_not permit(partner_admin, membership_with(role_name))
+      end
+    end
+
+    it 'keeps Login.gov staff roles off partner teams, even for Login.gov admins' do
+      expect(described_class).to_not permit(logingov_admin, membership_with('logingov_admin'))
+      expect(described_class).to permit(logingov_admin, membership_with('partner_admin'))
+    end
+
+    it 'leaves a role that does not exist to the model validation' do
+      expect(described_class).to permit(partner_admin, membership_with('not_a_role'))
+    end
+
+    it 'forbids users who cannot add team members' do
+      expect(described_class).to_not permit(
+        partner_developer, membership_with('partner_readonly')
+      )
+    end
+
+    context 'on production' do
+      before { allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true) }
+
+      it 'allows only Login.gov admins to add a partner admin' do
+        expect(described_class).to_not permit(partner_admin, membership_with('partner_admin'))
+        expect(described_class).to permit(logingov_admin, membership_with('partner_admin'))
+      end
+
+      it 'allows a partner admin to add the other roles' do
+        %w[partner_developer partner_readonly partner_reports_readonly].each do |role_name|
+          expect(described_class).to permit(partner_admin, membership_with(role_name))
+        end
+      end
     end
   end
 

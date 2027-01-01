@@ -318,6 +318,38 @@ describe ServiceProvidersController do
     # rubocop:enable Layout/LineLength
   end
 
+  describe '#update to another team' do
+    let(:membership) { create(:team_membership, :partner_developer, team:) }
+    let(:other_team) { create(:team, agency:) }
+
+    before { sign_in(membership.user) }
+
+    def move_to(new_team)
+      put :update, params: {
+        id: sp.id,
+        service_provider: { group_id: new_team.id, help_text: init_help_params },
+      }
+    end
+
+    it 'is allowed when the user can edit apps on both teams' do
+      create(:team_membership, :partner_developer, team: other_team, user: membership.user)
+
+      expect { move_to(other_team) }.to change { sp.reload.team }.to(other_team)
+    end
+
+    it 'is refused when the user is not on the new team' do
+      expect { move_to(other_team) }.to_not(change { sp.reload.team })
+      expect(response).to be_unauthorized
+    end
+
+    it 'is refused when the user can only read on the new team' do
+      create(:team_membership, :partner_readonly, team: other_team, user: membership.user)
+
+      expect { move_to(other_team) }.to_not(change { sp.reload.team })
+      expect(response).to be_unauthorized
+    end
+  end
+
   describe '#update' do
     before do
       sign_in(logingov_admin)
